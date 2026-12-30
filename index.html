@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120a20">
+<title>2026 감사의 편지</title>
+<meta name="description" content="한 해의 고마움을 봉투에 담아 쌓는 2026 감사 편지함">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  /* ============ 기본 ============ */
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --desk-1:#43306c; --desk-2:#2d2052; --desk-3:#1d1436;
+    --paper:#fcf7ee; --sheet:#fffbf2; --ink:#3b2d21; --ink-soft:#6b5238;
+    --muted:#b8a4d4; --stamp:#a53f33; --line:rgba(140,114,82,.4);
+    --font:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
+    --k:1;
+  }
+  html,body{height:100%}
+  body{
+    font-family:var(--font);
+    background:#1a1230; color:#f4ecff; overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  input,textarea{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid #e0a86a;outline-offset:3px}
+
+  /* ============ 책상 ============ */
+  .app{position:relative;height:100dvh;overflow:hidden}
+  .desk{position:absolute;inset:0;
+    background:
+      radial-gradient(60% 50% at 22% 0%, rgba(203,160,255,.26), rgba(203,160,255,0) 72%),
+      radial-gradient(54% 48% at 86% 100%, rgba(126,96,228,.22), rgba(126,96,228,0) 70%),
+      repeating-linear-gradient(93deg, rgba(232,214,255,.04) 0 1px, rgba(0,0,0,0) 1px 9px),
+      repeating-linear-gradient(91deg, rgba(0,0,0,.18) 0 2px, rgba(0,0,0,0) 2px 26px),
+      linear-gradient(180deg,var(--desk-1) 0%,var(--desk-2) 48%,var(--desk-3) 100%)}
+  .vig{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(80% 76% at 38% 40%, rgba(0,0,0,0) 36%, rgba(10,4,24,.5) 100%)}
+
+  /* ============ 봉투 더미 ============ */
+  .pile-wrap{position:absolute;left:0;top:0;bottom:0;right:486px;overflow:hidden}
+  .pile{position:absolute;left:50%;top:50%;width:900px;height:860px;
+    translate:-50% -50%; scale:var(--k)}
+
+  .env{
+    position:absolute;left:var(--x);top:var(--y);width:232px;height:152px;padding:0;
+    translate:-50% -50%; rotate:var(--r); scale:var(--s);
+    transition:left .55s cubic-bezier(.22,.61,.36,1), top .55s cubic-bezier(.22,.61,.36,1),
+      rotate .55s cubic-bezier(.22,.61,.36,1), scale .25s ease, opacity .35s ease;
+    will-change:left,top}
+  .env .face{position:absolute;inset:0;border-radius:2px;z-index:2;overflow:hidden;
+    background:linear-gradient(168deg,#fdf7e8,#f1e5cb 62%,#e6d6b5);
+    box-shadow:0 20px 36px rgba(8,2,26,.55), 0 3px 8px rgba(8,2,26,.35), inset 0 2px 0 rgba(255,255,255,.6),
+      0 0 0 1px rgba(120,96,66,.35);
+    transition:box-shadow .25s ease}
+  .env .face::before{content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,#eee1c9,#e2d3b6);
+    clip-path:polygon(0 0,50% 58%,100% 0)}
+  .env .face::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(0deg,rgba(160,132,96,.28),rgba(160,132,96,0) 34%);
+    clip-path:polygon(0 100%,50% 42%,100% 100%)}
+  .env .f-kw{position:absolute;left:0;right:0;top:53%;z-index:3;text-align:center;
+    font-family:var(--font);font-size:14px;font-weight:500;letter-spacing:.06em;color:var(--ink-soft)}
+
+  .env:hover,.env.open,.env:focus-visible{z-index:90!important;scale:calc(var(--s) * 1.06)}
+  .env:hover .face,.env.open .face,.env:focus-visible .face{
+    box-shadow:0 32px 54px rgba(8,2,26,.62), inset 0 2px 0 rgba(255,255,255,.65),
+      0 0 0 1px rgba(120,96,66,.45)}
+
+  /* 편지지 */
+  .letter{
+    position:absolute;left:50%;bottom:calc(100% - 12px);width:302px;z-index:1;
+    translate:-50% 0;padding:20px 22px 18px;background:var(--sheet);color:var(--ink);
+    box-shadow:0 24px 44px rgba(8,2,26,.55), 0 0 0 1px rgba(150,124,90,.35);
+    opacity:0;transform:translateY(28px) scale(.97);transform-origin:bottom center;
+    transition:opacity .16s ease, transform .3s cubic-bezier(.2,.75,.3,1);
+    pointer-events:none}
+  .env:hover .letter,.env.open .letter,.env:focus-visible .letter{opacity:1;transform:none}
+  .letter .l-stamp{position:absolute;right:16px;top:15px;padding:3px 9px;border:2px solid var(--stamp);
+    border-radius:2px;color:var(--stamp);font-size:10px;font-weight:700;letter-spacing:.14em;rotate:4deg}
+  .letter .l-meta{font-size:10.5px;letter-spacing:.14em;color:#8a7659}
+  .letter p{margin-top:16px;font-family:var(--font);
+    font-size:13.5px;line-height:1.85;letter-spacing:-.01em;color:#3f3125;
+    word-break:keep-all;overflow-wrap:anywhere}
+  .letter .l-sign{margin-top:12px;text-align:right;font-family:var(--font);
+    font-size:11.5px;font-weight:500;color:#8a7659;letter-spacing:.02em}
+
+  @keyframes drop{from{opacity:0;transform:translateY(-96px) }}
+  .env.is-new{animation:drop .8s cubic-bezier(.2,.8,.25,1) both}
+  .env.is-out{opacity:0;scale:calc(var(--s) * .88);pointer-events:none}
+
+  /* 빈 상태 */
+  .empty{position:absolute;left:50%;top:52%;translate:-50% -50%;text-align:center;
+    color:#c6b3e0;letter-spacing:.06em;display:none}
+  .empty.on{display:block}
+  .empty b{display:block;font-family:var(--font);font-size:20px;font-weight:600;
+    letter-spacing:.02em;margin-bottom:10px;color:#f2e9ff}
+  .empty span{font-size:12px;color:#a48fc0}
+
+  /* ============ 헤더 ============ */
+  .brand{position:absolute;left:60px;top:50px;z-index:5;pointer-events:none}
+  .brand h1{font-family:var(--font);font-size:33px;font-weight:600;letter-spacing:-.01em;color:#f7f0ff}
+  .brand p{margin-top:11px;font-size:11.5px;letter-spacing:.16em;color:var(--muted)}
+  .brand i{display:block;margin-top:16px;width:60px;height:1px;background:rgba(220,200,255,.42)}
+
+  .topbar{position:absolute;right:44px;top:42px;z-index:6;display:flex;gap:10px}
+  .topbtn{padding:10px 18px;border-radius:2px;
+    font-size:11.5px;letter-spacing:.12em;color:#ece2fb;
+    border:1px solid rgba(220,200,255,.3);background:rgba(220,200,255,.08)}
+  .topbtn:hover{background:rgba(220,200,255,.16)}
+  .topbtn span{margin-left:8px;color:var(--muted)}
+  .topbtn.send{color:#ffe3c4;border-color:rgba(255,203,150,.45);background:rgba(255,203,150,.12)}
+  .topbtn.send:hover{background:rgba(255,203,150,.22)}
+
+  .hint{position:absolute;left:60px;top:140px;z-index:5;display:flex;align-items:center;gap:10px;
+    font-size:11px;letter-spacing:.14em;color:var(--muted);pointer-events:none}
+  .hint .dot{width:5px;height:5px;border-radius:50%;background:#d9b3ff;box-shadow:0 0 10px rgba(217,179,255,.9)}
+
+  /* ============ 편지 쓰기 카드 ============ */
+  .panel{position:absolute;right:44px;top:96px;width:432px;z-index:7}
+  .card{position:relative;padding:32px 34px 26px;border-radius:2px;background:var(--paper);color:var(--ink);
+    background-image:radial-gradient(120% 60% at 20% 0%, rgba(255,255,255,.85), rgba(255,255,255,0) 60%);
+    box-shadow:0 30px 70px rgba(8,2,26,.55), 0 0 0 1px rgba(140,114,82,.4),
+      inset 0 0 0 1px rgba(255,255,255,.6)}
+  .card .pstamp{position:absolute;right:26px;top:24px;width:44px;height:52px;background:var(--stamp);
+    rotate:3deg;box-shadow:0 0 0 4px var(--paper), 0 0 0 5px rgba(140,114,82,.35)}
+  .card .pstamp::before{content:"";position:absolute;inset:7px;border:1px solid rgba(255,240,225,.55);border-radius:50%}
+  .card .pstamp em{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-style:normal;
+    font-size:9px;letter-spacing:.1em;color:#f7e9dc}
+  .card h2{font-family:var(--font);font-size:19px;font-weight:600;letter-spacing:-.01em;color:#33271c}
+  .card .to{margin-top:7px;font-size:11px;letter-spacing:.12em;color:#8b7458}
+  .card .hr{margin:18px 0 0;height:1px;background:var(--line)}
+
+  .fld{margin-top:18px}
+  .fld .lb{display:flex;justify-content:space-between;align-items:baseline;
+    font-size:10px;letter-spacing:.14em;color:#93795a;margin-bottom:6px}
+  .fld .lb em{font-style:normal;color:#b0a089;letter-spacing:.05em}
+  .fld input,.fld textarea{
+    width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;
+    padding:2px 0 8px;font-family:var(--font);font-size:15px;color:var(--ink);
+    letter-spacing:-.005em;resize:none;outline:none}
+  .fld textarea{height:92px;line-height:28px;font-size:14px;
+    background-image:repeating-linear-gradient(180deg,rgba(140,114,82,0) 0 27px,var(--line) 27px 28px);
+    background-position:0 2px}
+  .fld input:focus,.fld textarea:focus{border-bottom-color:var(--stamp)}
+  .fld input::placeholder,.fld textarea::placeholder{color:#bcac95}
+  .err{margin-top:6px;font-size:11px;color:#b23c2f;letter-spacing:.02em;min-height:0;display:none}
+  .err.on{display:block}
+
+  .cta{margin-top:22px;width:100%;height:52px;border-radius:2px;font-size:13px;font-weight:700;
+    letter-spacing:.14em;color:#fbf3e6;background:var(--stamp);
+    box-shadow:0 12px 24px rgba(120,40,30,.35), inset 0 1px 0 rgba(255,255,255,.24);
+    transition:filter .2s, transform .12s}
+  .cta:hover{filter:brightness(1.08)}
+  .cta:active{transform:translateY(1px)}
+  .cta[disabled]{opacity:.6;cursor:default}
+  .note{margin-top:11px;text-align:center;font-size:10px;color:#a08b70;letter-spacing:.06em}
+
+  /* ============ 모바일 목록 ============ */
+  .mlist{display:none}
+
+  /* ============ 전체 보기 ============ */
+  .overlay{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
+    background:rgba(12,6,26,.86);backdrop-filter:blur(8px);padding:20px}
+  .overlay.on{display:flex}
+  .sheet-box{width:min(720px,94vw);max-height:88vh;display:flex;flex-direction:column;
+    background:var(--paper);color:var(--ink);border-radius:2px;
+    box-shadow:0 40px 90px rgba(8,2,26,.55), inset 0 0 0 1px rgba(255,255,255,.6)}
+  .sheet-box header{display:flex;align-items:center;gap:14px;padding:24px 28px 18px;
+    border-bottom:1px solid var(--line)}
+  .sheet-box h3{font-family:var(--font);font-size:18px;font-weight:600;letter-spacing:-.005em;flex:1}
+  .sheet-box h3 small{display:block;margin-top:5px;font-size:10px;letter-spacing:.14em;color:#93795a;
+    font-weight:400;font-family:var(--font)}
+  .search{width:150px;padding:8px 10px;font-size:12px;color:var(--ink);background:rgba(255,255,255,.7);
+    border:1px solid var(--line);border-radius:2px;outline:none}
+  .close{width:34px;height:34px;border-radius:50%;font-size:17px;color:#7a6349;line-height:1}
+  .close:hover{background:rgba(140,114,82,.14)}
+  .list{padding:6px 28px 24px;overflow:auto}
+  .lcard{padding:18px 0;border-bottom:1px solid rgba(140,114,82,.26)}
+  .lcard:last-child{border-bottom:0}
+  .lcard .row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+  .lcard .kw{padding:2px 8px;border:1.5px solid var(--stamp);border-radius:2px;color:var(--stamp);
+    font-size:10px;font-weight:700;letter-spacing:.16em}
+  .lcard .who{font-size:11px;letter-spacing:.08em;color:#93795a}
+  .lcard p{font-family:var(--font);font-size:13.5px;line-height:1.85;letter-spacing:-.01em;color:#3f3125;
+    word-break:keep-all;overflow-wrap:anywhere}
+  .lfoot{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;
+    border-top:1px solid var(--line);font-size:10.5px;color:#93795a;letter-spacing:.06em}
+  .lfoot button{font-size:10.5px;color:#a5503f;text-decoration:underline;letter-spacing:.04em}
+  .none{padding:40px 0;text-align:center;font-size:12px;color:#93795a}
+
+  /* ============ 감사편지 보내기 ============ */
+  .compose-box{width:min(1020px,96vw)}
+  .compose-body{display:grid;grid-template-columns:380px 1fr;min-height:0;overflow:auto}
+  .cform{padding:22px 26px 24px}
+  .cform .fld:first-child{margin-top:4px}
+  .cform textarea{height:150px}
+  .check{display:flex;align-items:center;gap:9px;margin-top:18px;font-size:11.5px;
+    color:#7a6349;letter-spacing:.04em;cursor:pointer}
+  .check input{width:15px;height:15px;accent-color:var(--stamp);cursor:pointer}
+  .cprev{padding:22px;background:rgba(140,114,82,.12);display:flex;justify-content:center;align-items:flex-start}
+  #preview{display:block;width:100%;max-width:430px;height:auto;box-shadow:0 18px 40px rgba(8,2,26,.35)}
+
+  /* ============ 토스트 ============ */
+  .toast{position:fixed;left:50%;bottom:36px;translate:-50% 0;z-index:200;
+    padding:12px 20px;border-radius:2px;font-size:12.5px;letter-spacing:.04em;
+    background:#f6efe2;color:#3b2d21;box-shadow:0 18px 40px rgba(0,0,0,.5);
+    opacity:0;pointer-events:none;transition:opacity .25s, translate .25s}
+  .toast.on{opacity:1;translate:-50% -8px}
+
+  /* ============ 반응형 ============ */
+  @media (max-width:1040px){
+    body{overflow:auto}
+    .app{height:auto;min-height:100dvh;overflow:visible}
+    .desk,.vig{position:fixed}
+    .pile-wrap,.hint{display:none}
+    .brand{position:relative;left:auto;top:auto;padding:34px 22px 10px}
+    .brand h1{font-size:27px}
+    .brand p{font-size:10px;letter-spacing:.14em}
+    .topbar{position:relative;right:auto;top:auto;margin:6px 22px 18px;flex-wrap:wrap}
+    .compose-body{grid-template-columns:1fr}
+    .cprev{padding:16px}
+    #preview{max-width:330px}
+    .panel{position:relative;right:auto;top:auto;width:auto;margin:0 16px 40px}
+    .card{padding:26px 22px 22px}
+    .mlist{display:block;position:relative;z-index:2;padding:0 16px 8px}
+    .mcard{background:var(--sheet);color:var(--ink);margin-bottom:10px;border-radius:2px;
+      box-shadow:0 10px 24px rgba(8,2,26,.45), 0 0 0 1px rgba(150,124,90,.3);overflow:hidden}
+    .mhead{width:100%;display:flex;align-items:center;gap:10px;padding:15px 18px;text-align:left}
+    .mhead .kw{padding:2px 8px;border:1.5px solid var(--stamp);border-radius:2px;color:var(--stamp);
+      font-size:10px;font-weight:700;letter-spacing:.16em;flex:none}
+    .mhead .who{font-size:11px;letter-spacing:.06em;color:#93795a;flex:1;
+      overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .mhead .cv{font-size:11px;color:#b0a089;transition:rotate .25s}
+    .mcard.open .mhead .cv{rotate:180deg}
+    .mbody{max-height:0;overflow:hidden;transition:max-height .3s ease}
+    .mcard.open .mbody{max-height:420px}
+    .mbody p{padding:0 18px 18px;font-family:var(--font);font-size:13.5px;
+      line-height:1.85;letter-spacing:-.01em;color:#3f3125;word-break:keep-all;overflow-wrap:anywhere}
+  }
+  @media (max-width:480px){
+    .brand h1{font-size:22px;letter-spacing:-.01em}
+    .sheet-box header{padding:18px 18px 14px;flex-wrap:wrap}
+    .search{width:100%;order:3}
+    .list{padding:0 18px 16px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="desk"></div>
+
+  <div class="pile-wrap" id="pileWrap">
+    <div class="pile" id="pile"></div>
+    <div class="empty" id="empty">
+      <b>아직 편지가 없습니다</b>
+      <span>첫 번째 봉투를 놓아주세요</span>
+    </div>
+  </div>
+
+  <div class="vig"></div>
+
+  <div class="brand">
+    <h1>2026 감사의 편지</h1>
+    <p>한 해의 고마움을 봉투에 담아</p>
+    <i></i>
+  </div>
+
+  <div class="topbar">
+    <button class="topbtn send" id="openCompose" type="button">감사편지 보내기</button>
+    <button class="topbtn" id="openList" type="button">모든 편지 보기<span id="countTop">0</span></button>
+  </div>
+
+  <div class="hint"><span class="dot"></span>봉투에 마우스를 올리면 편지가 펼쳐져요</div>
+
+  <div class="mlist" id="mlist"></div>
+
+  <div class="panel">
+    <form class="card" id="form" novalidate>
+      <div class="pstamp"><em>2026</em></div>
+      <h2>감사 편지 쓰기</h2>
+      <div class="to">TO. 2026 · 익명 가능</div>
+      <div class="hr"></div>
+
+      <div class="fld">
+        <label class="lb" for="name">이름 <em>선택</em></label>
+        <input id="name" name="name" maxlength="12" placeholder="익명" autocomplete="off">
+      </div>
+
+      <div class="fld">
+        <label class="lb" for="keyword">봉투에 적을 한 단어 <em><span id="kwCount">0</span> / 10</em></label>
+        <input id="keyword" name="keyword" maxlength="10" placeholder="커피" autocomplete="off" required>
+        <div class="err" id="kwErr">한 단어를 적어주세요 (10자 이내)</div>
+      </div>
+
+      <div class="fld">
+        <label class="lb" for="message">감사 내용 <em><span id="msgCount">0</span> / 120</em></label>
+        <textarea id="message" name="message" maxlength="120" placeholder="고마웠던 일을 적어주세요" required></textarea>
+        <div class="err" id="msgErr">내용을 적어주세요</div>
+      </div>
+
+      <button class="cta" id="submit" type="submit">봉투에 넣기</button>
+      <div class="note" id="note">편지는 <span id="nextNo">1</span>번째 봉투로 쌓입니다 · 언제든 삭제 요청 가능</div>
+    </form>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="listTitle">
+      <header>
+        <h3 id="listTitle">모든 편지<small>2026 · 고마움의 기록</small></h3>
+        <input class="search" id="search" type="search" placeholder="검색" aria-label="편지 검색">
+        <button class="close" id="closeList" type="button" aria-label="닫기">✕</button>
+      </header>
+      <div class="list" id="list"></div>
+      <div class="lfoot">
+        <span id="lfootText">총 0통</span>
+        <button id="reset" type="button">샘플 데이터 지우기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="compose">
+    <div class="sheet-box compose-box" role="dialog" aria-modal="true" aria-labelledby="composeTitle">
+      <header>
+        <h3 id="composeTitle">감사편지 보내기<small>마음을 길게 적고, 이미지로 간직하세요</small></h3>
+        <button class="close" id="closeCompose" type="button" aria-label="닫기">✕</button>
+      </header>
+
+      <div class="compose-body">
+        <div class="cform">
+          <div class="fld">
+            <label class="lb" for="cTo">받는 사람 <em>필수</em></label>
+            <input id="cTo" maxlength="20" placeholder="엄마" autocomplete="off">
+          </div>
+          <div class="fld">
+            <label class="lb" for="cFrom">보내는 사람 <em>선택</em></label>
+            <input id="cFrom" maxlength="12" placeholder="익명" autocomplete="off">
+          </div>
+          <div class="fld">
+            <label class="lb" for="cKeyword">한 단어 <em><span id="cKwCount">0</span> / 10</em></label>
+            <input id="cKeyword" maxlength="10" placeholder="고마움" autocomplete="off">
+          </div>
+          <div class="fld">
+            <label class="lb" for="cBody">편지 내용 <em><span id="cBodyCount">0</span> / 800</em></label>
+            <textarea id="cBody" maxlength="800" placeholder="고마웠던 일을 편하게 적어보세요."></textarea>
+          </div>
+
+          <label class="check"><input type="checkbox" id="cShare"> 공용 편지함에도 남기기</label>
+
+          <button class="cta" id="downloadBtn" type="button">이미지로 저장</button>
+          <div class="note">PNG로 저장되어 카카오톡·문자로 바로 보낼 수 있어요</div>
+        </div>
+
+        <div class="cprev">
+          <canvas id="preview" width="1080" height="1400"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* =====================================================================
+   2026 감사의 편지
+   - 저장소: 기본은 브라우저(localStorage). CONFIG.sheetUrl 을 채우면
+     구글 시트에 모여 모두가 함께 쓰는 공용 편지함이 됩니다.
+   ===================================================================== */
+const CONFIG = {
+  sheetUrl: "https://script.google.com/macros/s/AKfycbx9aEO5ksWyJZ2yolO4TKYjUHYn7VarFf6g4Hpr7VfeQQ21cEw10Eg8fo6X8oEgP9Bl/exec",              // ← Apps Script 웹앱 URL을 여기에 붙이면 공용 수집
+  storageKey: "gratitude-2026",
+  maxOnDesk: 12              // 책상에 쌓이는 봉투 수
+};
+
+const SLOTS = [
+  { x:300, y:520, r:-3,  s:1.00 },
+  { x:556, y:600, r: 7,  s:0.96 },
+  { x:128, y:628, r:-8,  s:0.94 },
+  { x:704, y:664, r: 5,  s:0.93 },
+  { x:404, y:700, r:-5,  s:0.91 },
+  { x:250, y:766, r: 9,  s:0.89 },
+  { x:650, y:776, r:-4,  s:0.89 },
+  { x:800, y:556, r:11,  s:0.87 },
+  { x:104, y:522, r: 6,  s:0.88 },
+  { x:540, y:458, r:14,  s:0.85 },
+  { x:772, y:462, r:-10, s:0.85 },
+  { x:470, y:800, r:-9,  s:0.86 }
+];
+
+const SEED = [
+  { name:"김하늘", keyword:"커피",   message:"야근하는 날, 옆자리에서 말없이 놓고 간 아메리카노. 아직도 그 온기가 기억난다.", date:"2026-04-11" },
+  { name:"이서연", keyword:"새벽",   message:"새벽 다섯 시, 아무도 모르게 밥을 해두고 출근하신 어머니. 그 밥이 늘 그리웠다.", date:"2026-03-02" },
+  { name:"박지훈", keyword:"합격",   message:"세 번 떨어지고 네 번째에 붙었다. 같이 면접 봐준 친구들 덕분이다.", date:"2026-05-19" },
+  { name:"최유진", keyword:"산책",   message:"매일 같은 시간에 같은 개를 만났다. 그 짧은 인사가 하루를 버티게 했다.", date:"2026-06-07" },
+  { name:"정민수", keyword:"생일",   message:"잊고 지나간 내 생일에 케이크를 들고 온 팀원들. 그날 처음 울었다.", date:"2026-07-23" },
+  { name:"한지원", keyword:"고양이", message:"창고 앞에서 따라오던 녀석. 지금은 내 방에서 잠든다. 이름은 콩이.", date:"2026-02-14" },
+  { name:"오세훈", keyword:"할머니", message:"여든일곱에 처음 배운 휴대폰으로 보낸 문자 '사랑한다'. 세 시간 걸려 쓰셨더라.", date:"2026-08-30" },
+  { name:"강나현", keyword:"책",     message:"서점에서 손수 골라준 한 권. 그 책이 이직을 결정하게 했다.", date:"2026-09-12" },
+  { name:"윤태경", keyword:"퇴사",   message:"마지막 날 인사도 못 하고 나온 게 두고두고 미안하다. 고맙다고 전하고 싶다.", date:"2026-10-05" },
+  { name:"백승희", keyword:"웃음",   message:"회의가 길어질 때마다 웃어주던 후배. 그게 안부였다는 걸 이제 안다.", date:"2026-11-18" }
+];
+
+const $ = (s) => document.querySelector(s);
+const pile = $("#pile"), mlist = $("#mlist"), overlay = $("#overlay");
+const form = $("#form"), nameEl = $("#name"), kwEl = $("#keyword"), msgEl = $("#message");
+
+let entries = [];
+let els = new Map();
+let focusId = null;
+let searchTerm = "";
+
+/* ---------------- 저장소 ---------------- */
+function readLocal(){
+  try { return JSON.parse(localStorage.getItem(CONFIG.storageKey) || "null"); }
+  catch { return null; }
+}
+function writeLocal(){
+  try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(entries)); }
+  catch {}
+}
+async function loadEntries(){
+  if (CONFIG.sheetUrl){
+    try {
+      const res = await fetch(CONFIG.sheetUrl + (CONFIG.sheetUrl.includes("?") ? "&" : "?") + "action=list");
+      const data = await res.json();
+      if (data && data.ok && Array.isArray(data.entries)) return data.entries;
+    } catch (e){ /* 아래 로컬로 대체 */ }
+  }
+  const local = readLocal();
+  if (local && local.length) return local;
+  return SEED.map((s, i) => ({ id: "seed-" + i, ...s }));
+}
+async function pushRemote(entry){
+  if (!CONFIG.sheetUrl) return;
+  try {
+    await fetch(CONFIG.sheetUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "add", ...entry })
+    });
+  } catch (e){
+    toast("서버에 저장하지 못했습니다. 이 브라우저에만 보관됩니다.");
+  }
+}
+
+/* ---------------- 유틸 ---------------- */
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : "id-" + Date.now() + Math.random().toString(16).slice(2));
+function fmtDate(d){
+  if (!d) return "";
+  const [y, m, day] = String(d).split("-");
+  return `${y}. ${String(m).padStart(2,"0")}. ${String(day || "").padStart(2,"0")}`;
+}
+let toastTimer;
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("on"), 2600);
+}
+
+/* ---------------- 봉투 만들기 ---------------- */
+function makeEnv(e){
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "env";
+  b.setAttribute("aria-label", `${e.keyword} — ${e.name} 씨의 감사 편지`);
+
+  const letter = document.createElement("div");
+  letter.className = "letter";
+  const stamp = document.createElement("span");
+  stamp.className = "l-stamp";
+  stamp.textContent = e.keyword;
+  if (e.keyword.length > 7){           // 긴 키워드는 도장 글자를 줄여 이름·날짜와 겹치지 않게
+    stamp.style.fontSize = "8px";
+    stamp.style.letterSpacing = ".06em";
+  }
+  const meta = document.createElement("div");
+  meta.className = "l-meta";
+  meta.textContent = `${e.name} · ${fmtDate(e.date)}`;
+  const p = document.createElement("p");
+  p.textContent = e.message;
+  const sign = document.createElement("div");
+  sign.className = "l-sign";
+  sign.textContent = "— " + (e.name || "익명");
+  letter.append(stamp, meta, p, sign);
+
+  const face = document.createElement("div");
+  face.className = "face";
+  const kw = document.createElement("span");
+  kw.className = "f-kw";
+  kw.textContent = e.keyword;
+  face.append(kw);
+
+  b.append(letter, face);
+  b.addEventListener("click", () => {
+    focusId = focusId === e.id ? null : e.id;
+    render();
+  });
+  return b;
+}
+
+/* ---------------- 렌더: 책상 ---------------- */
+function renderPile(){
+  const visible = entries.slice(0, CONFIG.maxOnDesk);
+  const seen = new Set();
+
+  visible.forEach((e, i) => {
+    seen.add(e.id);
+    let el = els.get(e.id);
+    if (!el){
+      el = makeEnv(e);
+      el.classList.add("is-new");
+      el.style.animationDelay = (i * 55) + "ms";
+      pile.appendChild(el);
+      els.set(e.id, el);
+      setTimeout(() => el.classList.remove("is-new"), 900 + i * 55);
+    }
+    const s = SLOTS[i % SLOTS.length];
+    el.style.setProperty("--x", s.x + "px");
+    el.style.setProperty("--y", s.y + "px");
+    el.style.setProperty("--r", s.r + "deg");
+    el.style.setProperty("--s", s.s);
+    el.style.zIndex = 60 - i;
+    el.classList.toggle("open", focusId === e.id);
+  });
+
+  els.forEach((el, id) => {
+    if (!seen.has(id)){
+      el.classList.add("is-out");
+      setTimeout(() => { el.remove(); els.delete(id); }, 420);
+    }
+  });
+
+  $("#empty").classList.toggle("on", entries.length === 0);
+}
+
+/* ---------------- 렌더: 모바일 목록 ---------------- */
+function renderMobile(){
+  mlist.textContent = "";
+  entries.slice(0, 40).forEach((e) => {
+    const card = document.createElement("article");
+    card.className = "mcard";
+
+    const head = document.createElement("button");
+    head.type = "button";
+    head.className = "mhead";
+    const kw = document.createElement("span"); kw.className = "kw"; kw.textContent = e.keyword;
+    const who = document.createElement("span"); who.className = "who";
+    who.textContent = `${e.name} · ${fmtDate(e.date)}`;
+    const cv = document.createElement("span"); cv.className = "cv"; cv.textContent = "⌄";
+    head.append(kw, who, cv);
+    head.addEventListener("click", () => card.classList.toggle("open"));
+
+    const body = document.createElement("div");
+    body.className = "mbody";
+    const p = document.createElement("p");
+    p.textContent = e.message;
+    body.append(p);
+
+    card.append(head, body);
+    mlist.append(card);
+  });
+}
+
+/* ---------------- 렌더: 공통 ---------------- */
+function render(){
+  renderPile();
+  renderMobile();
+  $("#countTop").textContent = entries.length;
+  $("#nextNo").textContent = entries.length + 1;
+  $("#lfootText").textContent = `총 ${entries.length}통`;
+}
+
+/* ---------------- 전체 보기 ---------------- */
+function renderList(){
+  const list = $("#list");
+  list.textContent = "";
+  const q = searchTerm.trim();
+  const rows = entries.filter((e) =>
+    !q || [e.keyword, e.name, e.message].some((v) => String(v || "").includes(q))
+  );
+  if (!rows.length){
+    const n = document.createElement("div");
+    n.className = "none";
+    n.textContent = q ? "검색 결과가 없습니다" : "아직 편지가 없습니다";
+    list.append(n);
+    return;
+  }
+  rows.forEach((e) => {
+    const card = document.createElement("article");
+    card.className = "lcard";
+    const row = document.createElement("div");
+    row.className = "row";
+    const kw = document.createElement("span"); kw.className = "kw"; kw.textContent = e.keyword;
+    const who = document.createElement("span"); who.className = "who";
+    who.textContent = `${e.name} · ${fmtDate(e.date)}`;
+    row.append(kw, who);
+    const p = document.createElement("p");
+    p.textContent = e.message;
+    card.append(row, p);
+    list.append(card);
+  });
+}
+
+function openList(){
+  overlay.classList.add("on");
+  renderList();
+  $("#search").value = "";
+  searchTerm = "";
+  $("#search").focus();
+}
+function closeList(){ overlay.classList.remove("on"); }
+
+/* ================= 감사편지 보내기 (이미지 저장) ================= */
+const CV_FONT = '"Pretendard Variable", Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+const cv = $("#preview"), cctx = cv.getContext("2d");
+
+function todayStr(){
+  const d = new Date();
+  return `${d.getFullYear()}. ${String(d.getMonth() + 1).padStart(2, "0")}. ${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function wrapLines(ctx, text, maxW){
+  const out = [];
+  String(text).split("\n").forEach((para) => {
+    if (!para.trim()){ out.push(""); return; }
+    let line = "";
+    for (const ch of para){
+      if (line && ctx.measureText(line + ch).width > maxW){
+        const cut = line.lastIndexOf(" ");
+        if (cut > 0 && ch !== " "){
+          out.push(line.slice(0, cut));
+          line = line.slice(cut + 1) + ch;
+        } else {
+          out.push(line);
+          line = ch === " " ? "" : ch;
+        }
+      } else {
+        line += ch;
+      }
+    }
+    if (line) out.push(line);
+  });
+  return out;
+}
+
+function drawLetter(){
+  const W = 1080, PAD = 96, BODY = 36, LH = 64;
+  const to = $("#cTo").value.trim() || "당신에게";
+  const from = $("#cFrom").value.trim() || "익명";
+  const kw = $("#cKeyword").value.trim() || "감사";
+  const body = $("#cBody").value.trim() ||
+    "고마웠던 일을 여기에 적어보세요.\n적은 그대로 편지지에 담깁니다.";
+
+  cctx.font = `400 ${BODY}px ${CV_FONT}`;
+  const lines = wrapLines(cctx, body, W - PAD * 2);
+
+  const HEAD = 336, TAIL = 260;
+  const H = Math.max(1200, PAD + HEAD + lines.length * LH + TAIL);
+
+  cv.width = W; cv.height = H;
+
+  // 종이 바탕
+  const g = cctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, "#fffdf7"); g.addColorStop(1, "#f2e8d5");
+  cctx.fillStyle = g; cctx.fillRect(0, 0, W, H);
+  cctx.strokeStyle = "rgba(150,124,90,.45)"; cctx.lineWidth = 2;
+  cctx.strokeRect(26, 26, W - 52, H - 52);
+
+  cctx.textBaseline = "alphabetic";
+  cctx.textAlign = "left";
+  cctx.fillStyle = "#8a7659";
+  cctx.font = `500 26px ${CV_FONT}`;
+  cctx.fillText("2026 · 감사의 편지", PAD, PAD + 46);
+
+  // 키워드 도장 (길면 글자를 줄여 도장이 넘치지 않게)
+  const ksize = kw.length > 6 ? Math.max(20, 30 - (kw.length - 6) * 2) : 30;
+  cctx.font = `700 ${ksize}px ${CV_FONT}`;
+  const kwW = cctx.measureText(kw).width + 44;
+  const sx = W - PAD - kwW, sy = PAD + 4, sh = 62;
+  cctx.strokeStyle = "#a53f33"; cctx.lineWidth = 4;
+  cctx.strokeRect(sx, sy, kwW, sh);
+  cctx.fillStyle = "#a53f33"; cctx.textAlign = "center";
+  cctx.fillText(kw, sx + kwW / 2, sy + sh / 2 + ksize * 0.36);
+
+  // 받는 사람
+  cctx.textAlign = "left";
+  cctx.fillStyle = "#3b2d21";
+  cctx.font = `700 58px ${CV_FONT}`;
+  cctx.fillText("To. " + to, PAD, PAD + 196);
+
+  cctx.strokeStyle = "rgba(150,124,90,.4)"; cctx.lineWidth = 2;
+  cctx.beginPath(); cctx.moveTo(PAD, PAD + 240); cctx.lineTo(W - PAD, PAD + 240); cctx.stroke();
+
+  // 본문
+  cctx.fillStyle = "#3f3125";
+  cctx.font = `400 ${BODY}px ${CV_FONT}`;
+  let y = PAD + HEAD;
+  lines.forEach((ln) => { cctx.fillText(ln, PAD, y); y += LH; });
+
+  // 서명
+  const signY = y + 60;
+  cctx.textAlign = "right";
+  cctx.font = `500 34px ${CV_FONT}`;
+  cctx.fillStyle = "#3f3125";
+  cctx.fillText("— " + from, W - PAD, signY);
+  cctx.font = `400 26px ${CV_FONT}`;
+  cctx.fillStyle = "#8a7659";
+  cctx.fillText(todayStr(), W - PAD, signY + 50);
+
+  // 하단 표기
+  cctx.textAlign = "left";
+  cctx.font = `400 22px ${CV_FONT}`;
+  cctx.fillStyle = "rgba(138,118,89,.8)";
+  cctx.fillText("gratitude letters · 2026", PAD, H - 52);
+}
+
+function updateComposeCounters(){
+  $("#cKwCount").textContent = $("#cKeyword").value.length;
+  $("#cBodyCount").textContent = $("#cBody").value.length;
+}
+
+let cTimer;
+["cTo", "cFrom", "cKeyword", "cBody"].forEach((id) => {
+  $("#" + id).addEventListener("input", () => {
+    updateComposeCounters();
+    clearTimeout(cTimer);
+    cTimer = setTimeout(drawLetter, 150);
+  });
+});
+
+function openCompose(){
+  $("#compose").classList.add("on");
+  drawLetter();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawLetter);
+  $("#cTo").focus();
+}
+function closeCompose(){ $("#compose").classList.remove("on"); }
+
+function shareComposeLetter(){
+  const keyword = ($("#cKeyword").value.trim() || "감사").slice(0, 10);
+  const message = $("#cBody").value.trim().slice(0, 120);
+  if (!message) return;
+  const entry = {
+    id: uid(),
+    name: $("#cFrom").value.trim() || "익명",
+    keyword,
+    message,
+    date: new Date().toISOString().slice(0, 10)
+  };
+  entries.unshift(entry);
+  writeLocal();
+  render();
+  pushRemote(entry);
+}
+
+$("#downloadBtn").addEventListener("click", () => {
+  if (!$("#cBody").value.trim()){
+    toast("편지 내용을 적어주세요");
+    $("#cBody").focus();
+    return;
+  }
+  drawLetter();
+  const to = $("#cTo").value.trim() || "letter";
+  cv.toBlob((blob) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `감사편지_${to}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast("이미지로 저장했습니다");
+  }, "image/png");
+
+  if ($("#cShare").checked) shareComposeLetter();
+});
+
+/* ---------------- 폼 ---------------- */
+function updateCounters(){
+  $("#kwCount").textContent = kwEl.value.length;
+  $("#msgCount").textContent = msgEl.value.length;
+}
+function setErr(el, on){ el.classList.toggle("on", on); }
+
+form.addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const keyword = kwEl.value.trim();
+  const message = msgEl.value.trim();
+  const name = nameEl.value.trim() || "익명";
+
+  setErr($("#kwErr"), !keyword);
+  setErr($("#msgErr"), !message);
+  if (!keyword){ kwEl.focus(); return; }
+  if (!message){ msgEl.focus(); return; }
+
+  const entry = {
+    id: uid(),
+    name,
+    keyword: keyword.slice(0, 10),
+    message: message.slice(0, 120),
+    date: new Date().toISOString().slice(0, 10)
+  };
+
+  entries.unshift(entry);
+  focusId = entry.id;
+  writeLocal();
+  render();
+  pushRemote(entry);
+
+  msgEl.value = "";
+  updateCounters();
+  toast("봉투가 쌓였습니다");
+});
+
+[kwEl, msgEl].forEach((el) => el.addEventListener("input", updateCounters));
+
+/* ---------------- 이벤트 ---------------- */
+$("#openList").addEventListener("click", openList);
+$("#closeList").addEventListener("click", closeList);
+overlay.addEventListener("click", (e) => { if (e.target === overlay) closeList(); });
+$("#openCompose").addEventListener("click", openCompose);
+$("#closeCompose").addEventListener("click", closeCompose);
+$("#compose").addEventListener("click", (e) => { if (e.target === $("#compose")) closeCompose(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape"){
+    if ($("#compose").classList.contains("on")) closeCompose();
+    else if (overlay.classList.contains("on")) closeList();
+    else if (focusId){ focusId = null; render(); }
+  }
+});
+$("#search").addEventListener("input", (e) => {
+  searchTerm = e.target.value;
+  renderList();
+});
+$("#reset").addEventListener("click", () => {
+  if (!confirm("이 브라우저에 저장된 편지를 모두 지웁니다. 계속할까요?")) return;
+  entries = [];
+  els.forEach((el) => el.remove());
+  els.clear();
+  focusId = null;
+  writeLocal();
+  render();
+  renderList();
+  toast("모두 지웠습니다");
+});
+
+/* ---------------- 화면 맞춤 ---------------- */
+function fit(){
+  const wrap = $("#pileWrap");
+  const r = wrap.getBoundingClientRect();
+  const k = Math.min(r.width / 900, r.height / 860, 1.06);
+  document.documentElement.style.setProperty("--k", Math.max(k, .42).toFixed(3));
+}
+new ResizeObserver(fit).observe(document.body);
+window.addEventListener("resize", fit);
+
+/* ---------------- 시작 ---------------- */
+(async function boot(){
+  entries = await loadEntries();
+  focusId = entries.length ? entries[0].id : null;   // 가장 최근 편지는 펼친 채로
+  if (CONFIG.sheetUrl) $("#reset").style.display = "none";  // 공용 편지함에선 숨김
+  render();
+  fit();
+})();
+</script>
+</body>
+</html>
